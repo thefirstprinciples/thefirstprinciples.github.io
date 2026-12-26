@@ -162,3 +162,9 @@ All this can happen only if a possible failure is detected as early as possible 
 **Fail Quickly and Respond Sensibly**
 
 It is not practically possible to have a 100% uptime for every portion of your infrastructure. Rather, the components should fail quickly whenever there are issues and respond sensibly whenever possible. It is often better to let failures to happen rather than suppressing them which might create a catastrophe at a future point of time.
+
+
+
+#### What we have built with these first principles
+
+These principles are behind the infrastructure that runs the [Burdenoff product portfolio](https://burdenoff.com/products), 37 products on one shared platform. To see how the software itself is built, read the [first principles of a software factory](software-factory).

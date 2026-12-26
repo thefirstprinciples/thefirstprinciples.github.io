@@ -20,6 +20,7 @@ These principles were derived from building such a factory at [Burdenoff](https:
 - [Part 4: Checking and shipping](#part-4-checking-and-shipping)
 - [Part 5: Proving and improving](#part-5-proving-and-improving)
 - [In short](#in-short)
+- [What we have built with this software factory](#what-we-have-built-with-this-software-factory)
 
 #### The Principles
 
@@ -252,3 +253,59 @@ A factory does not remove people; it moves them. People decide what is worth bui
 #### In short
 
 Describe the work clearly. Give the worker the context, the starting point and the tools. Check everything that can be checked by machine, and review the rest with independent eyes. Ship by one paved road. Accept nothing as done without proof. Turn every failure into a rule, and clean up as you go. When all of that holds, adding a worker, human or AI, adds output and not disorder, and that is what makes it a factory.
+
+#### What we have built with this software factory
+
+The factory described above is what builds and runs the Burdenoff product portfolio: 37 products on one shared platform. A few are live, most are in beta and some are still in development. The [products page](https://burdenoff.com/products) has the details and the current status of each one.
+
+**Infrastructure and automation**
+
+- [VibeControls](https://vibecontrols.com) - running AI coding agents, tunnels and terminal sessions from one place
+- [AdapterCloud](https://adaptercloud.com) - one control plane for multi-cloud, on-premise, edge and SaaS
+- [FluidGrids](https://www.fluidgrids.ai) - workflow automation, from no-code to code-first
+
+**AI, data and learning**
+
+- [BotManor](https://www.botmanor.com) - building and governing AI agents on your own models and knowledge
+- [BigConsole](https://bigconsole.com) - dashboards and data visualization
+- [SemanticFed](https://semanticfed.com) - one governed semantic layer over databases, warehouses, lakes and APIs
+- [IntelWatchtower](https://intelwatchtower.com) - intelligence, security and protection
+- [BuildMyIQ](https://buildmyiq.com) - course delivery, AI tutoring and assessment
+- [TechnoSpam](https://technospam.com) - learning technology and choosing the right stack
+
+**Running a business**
+
+- [AssetHandler](https://assethandler.com) - asset and work order management
+- [CrewFoundry](https://crewfoundry.com) - hiring, onboarding, learning and payroll
+- [PlanMagnet](https://planmagnet.com) - product and project management
+- [TimeCampus](https://timecampus.com) - automatic, private time tracking
+- [EventfullyManaged](https://eventfullymanaged.com) - event management
+- [HeadshotMarketing](https://headshotmarketing.com) - marketing and sales
+- [ProServiceWorld](https://proserviceworld.com) - gig work and professional services
+- [SubscriberBot](https://subscriberbot.com) - tracking subscriptions, memberships and renewals
+
+**Industry and public services**
+
+- [Kadaikodi](https://kadaikodi.com) - commerce for every kind of shop
+- [MoveTheWheels](https://movethewheels.com) - logistics and supply chain
+- [HealthyBowl](https://gethealthybowl.com) - organic and natural farming
+- [ManufacturedOps](https://manufacturedops.com) - manufacturing operations
+- [TheGlobalFuel](https://theglobalfuel.com) - energy lifecycle management
+- [HousingVista](https://housingvista.com) - housing and real estate
+- [GovCitizenHub](https://govcitizenhub.com) - public services and civic engagement
+- [EcoImpactHub](https://ecoimpacthub.com) - carbon, biodiversity and ESG reporting
+- [LabsOfScience](https://labsofscience.com) - experiments, datasets and reproducible research
+- [CosmicIntersection](https://cosmicintersection.com) - space and science missions, observation and research
+
+**Life, culture and community**
+
+- [MyBodyShield](https://mybodyshield.com) - lifelong health records and everyday fitness
+- [BrainyRich](https://brainyrich.com) - wealth management and financial planning
+- [GGNomad](https://ggnomad.com) - planning, booking and managing travel
+- [ArtistryBase](https://artistrybase.com) - creating and publishing audio, video, stories and art
+- [TheCulturePost](https://theculturepost.com) - recording and preserving culture and heritage
+- [HookMovies](https://hookmovies.com) - multilingual streaming and film making
+- [CoolAndLovely](https://coolandlovely.com) - fashion and lifestyle
+- [AthleteBridge](https://atheletebridge.com) - sports, training and gaming
+- [CollabKin](https://collabkin.com) - family trees, photos and stories
+- [ComradeCircle](https://comradecircle.com) - social networking, circles and communities
