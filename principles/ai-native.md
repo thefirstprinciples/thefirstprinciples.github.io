@@ -1,8 +1,13 @@
+---
+description: First principles for building an AI native business, in software and in culture, each with an example of how it is applied at Burdenoff.
+---
 ### AI Native - The first principles
 
 #### Authors
 
 - Vignesh T.V. [ [Github](https://github.com/tvvignesh) · [Twitter](https://twitter.com/techahoy) · [Medium](https://medium.com/@tvvignesh) · [LinkedIn](https://www.linkedin.com/in/tvvignesh) · [Website](https://tvvignesh.com/) ]
+
+*Last updated: 26 December 2026*
 
 #### Background
 
@@ -21,6 +26,7 @@ These principles were derived from building and running [Burdenoff](https://burd
 - [Part 3: Quality of answers and decisions](#part-3-quality-of-answers-and-decisions)
 - [Part 4: Running it day to day](#part-4-running-it-day-to-day)
 - [Part 5: Growing over time](#part-5-growing-over-time)
+- [What these principles cost](#what-these-principles-cost)
 - [In short](#in-short)
 - [Go further](#go-further)
 
@@ -86,6 +92,12 @@ Ask too often and people approve without reading. Ask too rarely and the first s
 
 *At Burdenoff:* an autonomous agent in BotManor, called a Steward, works inside a written charter with four levels of autonomy, and the default level asks before any change. Each approval request names the exact action and its arguments. Some actions always need a person, such as changing a password, entering payment details or messaging someone outside the workspace. In the engineering process, agents stop for product decisions, for production releases of websites and applications, and for anything destructive.
 
+**Someone answers for every decision**
+
+An AI system cannot be held responsible; a person or an organisation can. For every decision the AI makes or prepares, be able to name who answers for it, and make sure that person has the means to see it, question it and reverse it. Know which laws and contracts apply to your use of AI, keep the records they require, and never claim a certification you do not hold.
+
+*At Burdenoff:* a written governance policy lists what AI may never do, and the first item is making unreviewed decisions that affect a person's rights, eligibility or legal status. In BotManor a workspace can require a reviewer to approve an agent before it goes live, and the person who requests the approval cannot be the one who gives it. An internal map of controls is kept against ISO/IEC 42001, and the public security page says plainly that this is preparation and that no independent certification has been completed.
+
 **Guardrails for security and privacy, enforced by the system**
 
 A rule that depends on the model choosing to follow it is a suggestion. Real guardrails sit outside the model: in the permission system, in the network, in the sandbox, and in what the model is never given in the first place. Classify your data, decide which classes AI may see, keep secrets out of prompts, and never train on customer data without consent.
@@ -97,6 +109,12 @@ A rule that depends on the model choosing to follow it is a suggestion. Real gua
 Do not let an agent borrow a person's full access or run as an all-powerful system account. Give it an identity of its own, with permissions that can only be equal to or less than those of the person it works for, and with a time limit. Prefer read-only access, and add the ability to change things one specific action at a time.
 
 *At Burdenoff:* every request carries one actor, which is a person, an app, a service or an administrator. An app that acts for a person is limited by that person's permissions and by its own scopes, whichever is narrower. The proactive agent receives a short-lived, read-only token, and the gateways refuse any change made with it. Permissions are checked at the gateway, so an agent cannot get around them.
+
+**Know what leaves your boundary**
+
+Every call to a model sends data to another company. Know which providers receive which data, in which region, how long they keep it and whether it can be used for training, and tell your customers the same. Let customers who need to restrict this do so.
+
+*At Burdenoff:* the model providers are named on the public list of suppliers, with what is sent to them, which is the content a user submits to an AI feature. The privacy policy states that customer data is not used to train generative models for the benefit of other customers unless the customer opts in. In BotManor a workspace administrator can limit which models and providers agents may use, and a request for one that is not allowed is refused before the model is called.
 
 **Treat everything the AI reads as untrusted**
 
@@ -110,6 +128,12 @@ When something goes wrong, you need to answer four questions quickly: what did t
 
 *At Burdenoff:* model calls are recorded in one ledger by workspace, product and operation, so that spend and behavior can be read in one place. A Steward's daybook lists every step, every approval decision and the cost against its budget. A shared audit log service records actions together with the actor that took them.
 
+**Give memory an owner and an end**
+
+An agent that remembers is more useful and more dangerous. What it remembers shapes later answers, can be wrong, and can hold things that should not have been kept. Decide what may be remembered, where it is stored, who can read and correct it, and when it is removed.
+
+*At Burdenoff:* the coding agents keep a file-based memory under written rules: one fact in each note, with a reason and a note on how to apply it, an index that is loaded at the start of every session, and an instruction to correct or delete a note that turns out to be wrong. Secrets and anything already recorded in the code are not saved. A remembered fact is treated as what was true when it was written and is checked before it is relied on.
+
 **Be honest about what is AI and what it cannot do**
 
 People should know when they are reading something an AI wrote, where it came from, and how far to trust it. Show the sources. Say "I do not know" when the evidence is missing. State the limits of the system in plain words, including the ones that are inconvenient to admit.
@@ -117,6 +141,12 @@ People should know when they are reading something an AI wrote, where it came fr
 *At Burdenoff:* grounded answers carry citations to their sources. The company states publicly that AI agents help write its code, and publishes a list of what it does not yet claim, such as an independent security certification.
 
 ##### Part 3: Quality of answers and decisions
+
+**Watch for harm to people**
+
+A system that learns from past data can repeat past unfairness, and a decision that is cheap to automate can be costly for the person on the other end. For any use that affects what a person is offered, allowed or charged, ask who could be harmed and how you would know. Keep a person in those decisions, and test for unequal results where you can.
+
+*At Burdenoff:* the governance policy requires a person in the loop for moderation decisions, for financial or eligibility recommendations and for access to the most sensitive class of data. BotManor is stated as not built for regulated clinical use. What is not in place is systematic testing of AI features for bias, so the protection today is human review and limits on scope, and not measurement.
 
 **Ground every answer in real data**
 
@@ -127,6 +157,8 @@ Apply permissions before the search and not after it. An answer must be built on
 *At Burdenoff:* BotManor answers from knowledge bases that have been published, using retrieval in Amazon OpenSearch that combines meaning and keywords. Access is checked before anything is retrieved, the number of passages given to the model is small and fixed, and the answer cites its sources. In BigConsole, a dashboard described in plain language runs on governed data and is reviewed as a draft before it goes live.
 
 **A council, not a single judge**
+
+*For how this is used to review code, see [AI review councils](software-factory#part-4-checking-and-shipping) on the Software Factory page.*
 
 When a decision is left to AI, do not leave it to one agent. A single model has blind spots, and it tends to agree with itself. Use several agents that are independent of one another, ideally from different model families and with different instructions, and have them criticise each other's conclusions before anything is decided. Keep at least one check that is not a model at all: a test, a rule, a calculation.
 
@@ -140,7 +172,15 @@ A prompt, a model or a knowledge base will change many times. Without a fixed se
 
 *At Burdenoff:* each BotManor agent can have an evaluation set of inputs with assertions. A run answers every case with the draft and with the live version side by side, and an optional release gate holds the publish when the draft is worse.
 
+**Attack it yourself**
+
+Evaluations measure whether the AI does the right thing when asked nicely. Adversarial testing asks whether it does the wrong thing when someone is trying to make it. Write attacks, such as hidden instructions, attempts to reach forbidden tools and attempts to extract data, and run them as tests on every change.
+
+*At Burdenoff:* the BotManor backend runs a red-team test suite in its pull request gate next to the suite that evaluates answers, and a change cannot merge if either fails. Security scans of the code are delegated to external scanners and are not left to the model that wrote the code. This practice is in place for that product and has not yet been extended to every product with an AI feature.
+
 **Every check must be able to fail**
+
+*This principle also appears, applied to pipelines, on the [Software Factory](software-factory#part-4-checking-and-shipping) page.*
 
 An AI that reports success is not evidence of success. Ask of every check which input would make it fail, and try that input once. A search that returns nothing proves something only if it could have returned something.
 
@@ -178,11 +218,23 @@ Be modest about the numbers. Time saved is worth something only if it is put to 
 
 *At Burdenoff:* spend on model calls can be read for each workspace, product and operation from the ledger. When helping other organisations become AI native, the plan includes a budget and a return model with cautious, expected and best-case views, with the assumptions written down.
 
+**Price it the way it costs**
+
+AI has a cost for every use, unlike most software. A flat price hides that cost until it becomes a loss, and an unlimited plan invites it. Meter usage where it happens, connect it to the plan the customer is on, and make sure each plan covers what it lets the customer consume.
+
+*At Burdenoff:* AI use is metered in the same way as other usage, at the gateway and against the workspace's plan. In BotManor each run records its tokens and cost, and inference provided by the product is limited by a monthly allowance of AI credits that depends on the plan. A workspace can see usage and cost for each agent and model.
+
 **Fail safely**
 
 Models have outages, time out, hit limits and sometimes return nonsense. Decide what happens then. A good system falls back to another model, retries without doing the work twice, and when it cannot be sure, refuses to act. It also has a switch that turns the AI off without taking the product down with it.
 
 *At Burdenoff:* when a model provider fails, a BotManor agent retries on its fallback models in order. If the permission service cannot be reached, the request is refused. The proactive agent sits behind feature flags that are off by default and has a kill switch. A turn carries an identifier so that a retry does not create a duplicate.
+
+**Have a plan for when the AI is wrong**
+
+Sooner or later the AI will produce something harmful, false or leaking. Decide beforehand how you would stop it, find out who was affected, tell the right people, and make sure the same failure is caught next time.
+
+*At Burdenoff:* the governance policy sets out five steps for an AI incident: block the prompt version, trace the affected users through the correlation identifier of the request, notify the product lead and security, add the case to the evaluation set, and evaluate again before the feature is switched back on.
 
 **Keep usability in mind**
 
@@ -212,6 +264,12 @@ The tools are the easy part. People need to know what the AI is for, when to tru
 
 *At Burdenoff:* every task has a named human owner, and AI agents work under the team and not beside it. Written rules say what agents may do alone and what needs a person. A simple set of governance rules covers safe use, data handling, human sign-off and accountability.
 
+**Keep people able to check the work**
+
+The better the AI becomes, the easier it is to stop checking it. An organisation that can no longer judge the AI's work has not automated a task; it has lost the ability to do it. Keep people practised in the judgement that matters, and ask for evidence in a form a person can inspect.
+
+*At Burdenoff:* work is not accepted on an agent's word. A user interface change needs a Playwright check against the deployed product, a demo video has to be looked at frame by frame for every scene even after the tool reports that all checks passed, and a report has to state what was skipped. A named person sets the architecture and the standards and reviews what matters most.
+
 **Build to evolve, not to stay fixed**
 
 Models, prices and techniques change every few months. A business that has tied itself to one model, one vendor or one way of prompting will have to rebuild each time. Keep what is yours (the documented business, the data, the evaluations, the guardrails) separate from the model, and make the model something you can replace. Add new capabilities as parts that plug in.
@@ -224,9 +282,18 @@ Introduce each AI capability to a small group first, watch what happens, and wid
 
 *At Burdenoff:* AI features ship behind feature flags that are set for each workspace and default to off. A Steward moves through its autonomy levels at its owner's choice, and it can do a dry run that records what it would do without doing anything outward.
 
+#### What these principles cost
+
+- **Writing the business down is continuing work.** Context that is not maintained goes out of date, and an agent will follow an outdated instruction with confidence.
+- **Councils and evaluations multiply the cost of a decision.** Several models checking each other cost several times as much as one, so they are worth it only where a wrong answer is expensive.
+- **Approval steps slow the AI down.** Each point where a person must confirm is a point where the work waits.
+- **Guardrails only work when they are switched on.** In BotManor only the policies that an administrator has activated are enforced.
+- **You depend on model providers.** Their prices, limits and terms can change, and data leaves your boundary each time a model is called.
+- **Some protections are still human.** There is no systematic bias testing yet, and adversarial tests cover one product.
+
 #### In short
 
-Make AI a participant in the work, build the culture that lets it take part, and write the business down. Give it the right context and interfaces it can use. Let people decide where it matters, and put the limits in the system. Ground what it says, check what it decides with more than one pair of eyes, and measure whether it is good. Watch the cost and the return. Learn from every run, start small, bring people along, and stay free to change the model underneath.
+Make AI a participant in the work, build the culture that lets it take part, and write the business down. Give it the right context and interfaces it can use. Let people decide where it matters, and put the limits in the system. Ground what it says, check what it decides with more than one pair of eyes, and measure whether it is good. Know who answers for each decision and what leaves your boundary. Attack it yourself, and plan for the day it is wrong. Watch the cost and the return, and price it the way it costs. Learn from every run, start small, bring people along, and stay free to change the model underneath.
 
 #### Go further
 

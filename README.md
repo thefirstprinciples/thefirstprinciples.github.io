@@ -30,4 +30,4 @@ We would advise you to do your own thorough research by talking to experts, foll
 
 ### Credits
 
-Brainchild of [Vignesh T.V.](https://github.com/tvvignesh) (Founder, CEO & CTO [@timecampus](https://www.twitter.com/timecampus))
+Brainchild of [Vignesh T.V.](https://github.com/tvvignesh) (Founder of the [Burdenoff](https://burdenoff.com/) group of companies)

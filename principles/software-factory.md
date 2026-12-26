@@ -1,8 +1,13 @@
+---
+description: First principles for building a software factory with people and AI agents, each with an example of how it is applied at Burdenoff.
+---
 ### Software Factory - The first principles
 
 #### Authors
 
 - Vignesh T.V. [ [Github](https://github.com/tvvignesh) · [Twitter](https://twitter.com/techahoy) · [Medium](https://medium.com/@tvvignesh) · [LinkedIn](https://www.linkedin.com/in/tvvignesh) · [Website](https://tvvignesh.com/) ]
+
+*Last updated: 26 December 2026*
 
 #### Background
 
@@ -19,6 +24,7 @@ These principles were derived from building such a factory at [Burdenoff](https:
 - [Part 3: Building](#part-3-building)
 - [Part 4: Checking and shipping](#part-4-checking-and-shipping)
 - [Part 5: Proving and improving](#part-5-proving-and-improving)
+- [What these principles cost](#what-these-principles-cost)
 - [In short](#in-short)
 - [What we have built with this software factory](#what-we-have-built-with-this-software-factory)
 
@@ -70,6 +76,12 @@ Share deliberately. What must be understood by everyone belongs in a shared sche
 
 ##### Part 2: Describing the work
 
+**Know where the work comes from**
+
+A factory that builds quickly can build the wrong thing quickly. Before a ticket exists, something has to decide that the work is worth doing. Name the sources of work, such as customers, audits, competitors, incidents and the team itself, and send them all into the same backlog with the same fields, so that they can be weighed against each other.
+
+*At Burdenoff:* work reaches the backlog from a few named sources: the specification of each product, periodic audits of each product, written comparisons with competing products, failed scheduled checks, and feedback from the team. Each source produces ordinary tickets under the product's project, with a priority and an estimate, so an audit finding and a feature request stand in the same queue.
+
 **Specifications live in repositories and evolve**
 
 A specification is the factory's blueprint. It should live in version control next to the thing it describes, be reviewed like code, and change in the same pull request as the behavior it describes. A specification in a slide deck or a chat thread is invisible to an agent and out of date within a week.
@@ -85,6 +97,12 @@ Words leave room for interpretation, and a picture removes most of it. AI has ma
 The review is what gives a mockup its authority. An image model will happily draw a button for something the system cannot do, so an unreviewed mockup is only a suggestion. Once it is approved, keep it in version control beside the specification, record which screen and which use case it belongs to, and compare the finished product with it.
 
 *At Burdenoff:* product specification repositories hold AI-generated mockups next to the written specification, more than a thousand images in all. A manifest links each image to its screen, its route and its use cases, and a script reports when the images and the manifest no longer agree. The finished screens are compared with the mockups in a coverage report. One rule is applied strictly: a mockup is a reference and never a permission to show a control that has no working backend behind it.
+
+**A named owner for everything**
+
+Every repository, service, module and product needs one named owner who decides and who is asked. Shared things with no owner decay first, because everyone assumes that someone else is looking after them. Keep ownership in one place where both people and agents can look it up.
+
+*At Burdenoff:* each product has a lead, recorded as the lead of its project in the tracker, and each shared platform module has a named owner in an ownership document. A ticket may never be left without an assignee. This is not finished: in a small team many products still name the same person, and a separate engineering owner for each product has not been assigned yet.
 
 **A project management system that work can be picked up from**
 
@@ -117,6 +135,12 @@ Record the reason next to every rule. A rule without a reason gets worked around
 *At Burdenoff:* a short guardrail file sits at the root of the workspace, kept identical as `AGENTS.md` and `CLAUDE.md` so that different coding agents read the same rules on every task. It links to reference documents for environments, data access and repository layout, and to a library of integration guides that must be read before integration code is written. Repeatable procedures are packaged as skills that an agent loads when the task matches.
 
 ##### Part 3: Building
+
+**One product, many surfaces**
+
+A modern product is more than an application. It has a website, documentation, an API, SDKs, a command line tool, extensions and, increasingly, a server that lets AI agents use it. Treat this set as the standard shape of a product, give each surface its own repository type with its own template and pipeline, and a new product gets them all without new invention.
+
+*At Burdenoff:* a product is a family of repositories with the same names in every product: the application, the website, the documentation, the specifications and the end-to-end checks, and where they apply SDKs for Node.js and Python, a command line tool, an MCP server, a browser extension and an editor extension. Each type has its template and its shared pipeline.
 
 **Structured boilerplates for every type of software**
 
@@ -157,6 +181,12 @@ Everything a worker does more than twice should be a command. Setting up a machi
 Tooling built for people is tooling built for agents. A command with clear output and a clear exit code can be used by both.
 
 *At Burdenoff:* one `make` command brings up the full local stack in Docker Compose and another diagnoses the environment before it runs. A failed reset can be resumed from the stage that failed. Any service can be switched between its released image and a hot-reloading build from source, and local environment files are fetched rather than written.
+
+**Test accounts, test data and environments as shared tools**
+
+A check is only as good as the account and the data it runs with. If every person and every agent invents their own test user, checks collide, leak into real data and cannot be repeated. Provide named test accounts, seeded data and a clear rule about which environment may be used for what.
+
+*At Burdenoff:* there are separate named accounts for browser checks and for the backend end-to-end suites, because signing out in a browser would end the sessions the suites depend on. Their credentials come from the secret store and are never written into a document or a ticket. In production, checks run only in throwaway workspaces and remove what they create, and no new accounts are made there. Demo videos use believable seeded data and never test names.
 
 **One sanity check, the same everywhere**
 
@@ -200,11 +230,19 @@ A pipeline is code, and copying it into every repository has the same cost as co
 
 **AI review councils**
 
+*The same idea applied to business decisions is described under [a council, not a single judge](ai-native#part-3-quality-of-answers-and-decisions) on the AI Native page.*
+
 Machine checks catch what can be stated as a rule. Review catches the rest: the wrong approach, the missed case, the change that passes every test and still should not merge. When agents write most of the code, review has to scale with them, which means agents review too.
 
 Use more than one reviewer, and make them independent: different models, different instructions, no sight of each other's conclusions. A reviewer that shares the author's blind spots adds little. Decide in advance which findings block a merge and which only advise, and never let the author be the only judge of its own work.
 
 *At Burdenoff:* on most active repositories, AI reviewers from different model families comment on pull requests: Claude Code from Anthropic, which starts once the deterministic gate has passed and cannot edit the code, and Codex from OpenAI. They advise and the gate decides, though the AI review can be made a required check for a repository. Human reviewers are assigned by rotation, and critical shared repositories need approval from senior engineers. Security scans are handed to dedicated scanners (Claude Security and Codex Security) and never to the agent that wrote the code, and scanner output is treated as data to be assessed, never as instructions to follow.
+
+**Change the whole fleet at once**
+
+With hundreds of repositories, the hard problem is no longer changing one of them but changing all of them: a new runtime version, a new rule in the pipeline, a fix for a vulnerability. If each repository carries its own copy of the tooling, the fleet drifts and every upgrade is hundreds of small projects. Put what is common in shared packages and shared pipelines, so that a fleet-wide change is one change that is then rolled out in batches with a record of which repository is where.
+
+*At Burdenoff:* the build tools come from one shared toolchain package and the pipelines from shared GitHub Actions workflows, so most changes are made once. Upgrading the JavaScript runtime or the database toolkit across the fleet is run as a programme: an audit first, then batches of a few repositories at a time, a ledger of the state of each repository, and the same required checks as any other change. Heavy commands go through a machine-wide gate so that parallel work does not exhaust the machine.
 
 **Organization-level rules**
 
@@ -226,11 +264,23 @@ An agent can only respect an architecture that it can read. Keep an accurate, cu
 
 *At Burdenoff:* one overview document is the authoritative entry point for the architecture. Reference documents describe each environment and how to reach its data safely, runbooks cover operations, and retired systems are listed by name as things that must never be described as live.
 
+**Deploying is not releasing**
+
+Putting code into production and letting customers use it are two decisions. Keep them apart, and each becomes smaller and safer: code can ship continuously while a feature stays switched off, is opened to a few workspaces first, or is offered as a preview that people choose to try.
+
+*At Burdenoff:* feature flags are a platform module. A flag is created once and can gate a page, a single part of a screen or a field in the API. A workspace can be given its own setting, and a flag can be offered on a Feature Previews page where users opt in. Products that have not launched are deployed but kept at zero copies, and websites and applications reach production only from an approved release tag.
+
 **A readiness bar before launch**
 
 Being deployed is not the same as being ready. Decide in advance what a product must have before real users see it, and again before they pay for it: engineering quality, security, reliability, accessibility, operations and cost, support and documentation. Score every product against the same list, so that the decision to launch rests on evidence and not on enthusiasm.
 
 *At Burdenoff:* a readiness scorecard weighs six areas, with a higher bar for moving from the internal test environment to production and a higher one again before paid traffic. Launch is described as a series of stages that ends with a review after the launch.
+
+**Compliance as a gate**
+
+Legal and contractual duties are requirements like any other, and they are cheapest when they are checked as the work is done: which licences may enter the code, how each kind of data may be handled, what has to be published about suppliers. Write them as rules, and automate the ones that can be automated.
+
+*At Burdenoff:* there is a written licence policy listing the licences that are allowed and those that are prohibited, and a data classification with four levels and handling rules for each. The list of suppliers that process personal data is published and kept current. Two limits are worth stating: the licence check is a documented step and not yet an automatic gate in every pipeline, and no independent security certification has been completed yet.
 
 **Reversibility**
 
@@ -280,11 +330,23 @@ Keep three things in place. Run cheap, deterministic checks first and call a mod
 
 *At Burdenoff:* a shared proactive agent runs read-only checks when something happens and on a daily sweep, collects the findings, has a model review only what the checks flagged, and shows the person concerned a suggestion with an action to approve. It is switched on workspace by workspace and is being extended product by product. Digests delivered outside the application are planned and not built yet. Longer-running agents work on schedules and events inside a written charter that sets their tools, their budget and what needs approval. The factory watches itself in the same way: scheduled sweeps report repositories that have drifted from the standard, and a failed scheduled check opens an issue that closes itself when the check passes again.
 
+**Respond to incidents the same way every time**
+
+When production breaks, the response should not depend on who happens to be awake. Decide beforehand how an incident is detected, how it is triaged, how to roll back, and how what was learned returns to the factory. The response restores the service; the lesson changes the factory so that the same failure cannot recur.
+
+*At Burdenoff:* a failed scheduled check opens a tracking issue by itself and closes it when the check passes again. An incident runbook begins with a sixty-second triage, and rolling back is a documented step: pin the previous version in the GitOps repository. The cause then becomes a ticket, and where it is general, a new rule or a new check.
+
 **Every failure becomes a rule**
 
 When something goes wrong, fixing it is half the job. The other half is making sure that it cannot go wrong the same way again: a new check, a new guardrail, a line in the agent instructions with the reason attached. A factory improves by turning each incident into a permanent part of the system, so that the lesson does not depend on anyone remembering it.
 
 *At Burdenoff:* many guardrails in the agent instructions carry the incident that caused them. A command that reported success while leaving old configuration running became a written rule with the correct procedure next to it, and the coding agents keep a file-based memory of corrections that is loaded in later sessions.
+
+**Measure the factory itself**
+
+A factory is a system with its own performance: how long a change takes from ticket to production, how often a release has to be rolled back, how long the checks take, what a change costs. Without these numbers, improvement is guesswork. Measure a few of them all the time, and look at them before changing the process.
+
+*At Burdenoff:* the time and cost of the pipelines are measured and have been the subject of dedicated audits, which is how the fast local checks came to be separated from the full gate. Each product is scored against a written readiness scorecard with weighted categories. What is not yet in place is a standing measure of lead time and of how often a release fails, so those are still judged case by case.
 
 **Periodic cleanup**
 
@@ -310,9 +372,20 @@ A factory does not remove people; it moves them. People decide what is worth bui
 
 *At Burdenoff:* agents work through whole programmes of tickets without supervision, and stop for product decisions, for production releases of websites and applications, and for anything destructive. Backend services are released automatically once every gate has passed.
 
+#### What these principles cost
+
+A factory has a price, and it is better to state it.
+
+- **Standards slow down the first product.** Templates, shared libraries and pipelines are an investment that pays back only from the second or third product onwards.
+- **Shared parts concentrate risk.** A mistake in a shared library or a shared pipeline reaches every product at once, which is why changes to them are rolled out in batches.
+- **Gates cost time on every change.** A full check on every pull request is slower than trusting the author. Splitting fast local checks from the full gate reduces the wait but does not remove it.
+- **Advice is not enforcement.** The AI reviews run on the most active repositories and are advisory. Only the machine checks block a merge.
+- **Automatic release needs trust in the checks.** Backend services reach production without a manual approval, so a gap in the checks is a gap in production.
+- **Some things are still planned.** The proactive digest, an automatic licence gate and standing delivery metrics are described on this page as not finished.
+
 #### In short
 
-Describe the work clearly, in words and in pictures. Give the worker the context, the starting point and the tools. Check everything that can be checked by machine, and review the rest with independent eyes. Ship by one paved road. Accept nothing as done without proof. Let agents watch the system and speak up early. Turn every failure into a rule, and clean up as you go. When all of that holds, adding a worker, human or AI, adds output and not disorder, and that is what makes it a factory.
+Describe the work clearly and decide where it comes from. Standardise everything that repeats, and build shared parts once. Let machines check every change, and make sure each check can fail. Prove that work is done, report honestly, and turn every failure into a rule. Give everything an owner, change the fleet as one, keep deploying apart from releasing, measure the factory, and leave the decisions that matter to people.
 
 #### What we have built with this software factory
 
