@@ -280,7 +280,7 @@ Being deployed is not the same as being ready. Decide in advance what a product 
 
 Legal and contractual duties are requirements like any other, and they are cheapest when they are checked as the work is done: which licences may enter the code, how each kind of data may be handled, what has to be published about suppliers. Write them as rules, and automate the ones that can be automated.
 
-*At Burdenoff:* there is a written licence policy listing the licences that are allowed and those that are prohibited, and a data classification with four levels and handling rules for each. The list of suppliers that process personal data is published and kept current. Two limits are worth stating: the licence check is a documented step and not yet an automatic gate in every pipeline, and no independent security certification has been completed yet.
+*At Burdenoff:* there is a written licence policy listing the licences that are allowed and those that are prohibited, and a data classification with four levels and handling rules for each. The list of suppliers that process personal data is published and kept current. One limit is worth stating: no independent security certification has been completed yet.
 
 **Reversibility**
 
@@ -346,7 +346,7 @@ When something goes wrong, fixing it is half the job. The other half is making s
 
 A factory is a system with its own performance: how long a change takes from ticket to production, how often a release has to be rolled back, how long the checks take, what a change costs. Without these numbers, improvement is guesswork. Measure a few of them all the time, and look at them before changing the process.
 
-*At Burdenoff:* the time and cost of the pipelines are measured and have been the subject of dedicated audits, which is how the fast local checks came to be separated from the full gate. Each product is scored against a written readiness scorecard with weighted categories. What is not yet in place is a standing measure of lead time and of how often a release fails, so those are still judged case by case.
+*At Burdenoff:* the time and cost of the pipelines are measured and have been the subject of dedicated audits, which is how the fast local checks came to be separated from the full gate. Each product is scored against a written readiness scorecard with weighted categories.
 
 **Periodic cleanup**
 
@@ -381,7 +381,7 @@ A factory has a price, and it is better to state it.
 - **Gates cost time on every change.** A full check on every pull request is slower than trusting the author. Splitting fast local checks from the full gate reduces the wait but does not remove it.
 - **Advice is not enforcement.** The AI reviews run on the most active repositories and are advisory. Only the machine checks block a merge.
 - **Automatic release needs trust in the checks.** Backend services reach production without a manual approval, so a gap in the checks is a gap in production.
-- **Some things are still planned.** The proactive digest, an automatic licence gate and standing delivery metrics are described on this page as not finished.
+- **Some things are still planned.** The proactive digest is described on this page as planned and not built yet.
 
 #### In short
 
