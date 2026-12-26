@@ -2,7 +2,7 @@
 
 #### Authors
 
-- Vignesh T.V. [ [Github](https://github.com/tvvignesh) | [Twitter](https://twitter.com/techahoy) | [Medium](https://medium.com/@tvvignesh) | [LinkedIn](https://www.linkedin.com/in/tvvignesh) | [Website](https://tvvignesh.com/) ]
+- Vignesh T.V. [ [Github](https://github.com/tvvignesh) · [Twitter](https://twitter.com/techahoy) · [Medium](https://medium.com/@tvvignesh) · [LinkedIn](https://www.linkedin.com/in/tvvignesh) · [Website](https://tvvignesh.com/) ]
 
 #### The Principles
 
