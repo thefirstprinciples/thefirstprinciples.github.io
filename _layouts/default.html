@@ -18,8 +18,28 @@
     <meta name="theme-color" content="#157878">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="stylesheet" href="{{ '/assets/css/style.css?v=' | append: site.github.build_revision | relative_url }}">
+    <style>
+      html { scroll-padding-top: 4rem; }
+      .site-nav { position: sticky; top: 0; z-index: 10; background: #155799; }
+      .site-nav ul { display: flex; flex-wrap: wrap; justify-content: center; margin: 0; padding: 0.25rem 1rem; list-style: none; }
+      .site-nav a { display: block; padding: 0.5rem 0.75rem; color: #fff; text-decoration: none; }
+      .site-nav a:hover, .site-nav a:focus { text-decoration: underline; }
+      .site-nav a[aria-current="page"] { font-weight: 700; text-decoration: underline; }
+      .page-nav { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #eff0f1; }
+      @media print { .site-nav, .page-nav { display: none; } }
+    </style>
   </head>
   <body>
+    {% comment %} Every page in /principles/ is listed here automatically. {% endcomment %}
+    {% assign principle_pages = site.pages | where_exp: "p", "p.dir == '/principles/'" | sort: "path" %}
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="{{ '/' | relative_url }}"{% if page.url == '/' or page.url == '/index.html' %} aria-current="page"{% endif %}>Home</a></li>
+        {% for p in principle_pages %}
+        <li><a href="{{ p.url | remove: '.html' | relative_url }}"{% if p.url == page.url %} aria-current="page"{% endif %}>{{ p.title | split: ' - ' | first }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
     <header class="page-header" role="banner">
       <h1 class="project-name">{{ page.title | default: site.title | default: site.github.repository_name }}</h1>
       <h2 class="project-tagline">{{ page.description | default: site.description | default: site.github.project_tagline }}</h2>
@@ -34,6 +54,18 @@
 
     <main id="content" class="main-content" role="main">
       {{ content }}
+
+      {% if page.dir == '/principles/' %}
+      <nav class="page-nav" aria-label="More principles">
+        <h4>Browse all the principles</h4>
+        <ul>
+          <li><a href="{{ '/' | relative_url }}">Home</a></li>
+          {% for p in principle_pages %}{% unless p.url == page.url %}
+          <li><a href="{{ p.url | remove: '.html' | relative_url }}">{{ p.title | split: ' - ' | first }}</a></li>
+          {% endunless %}{% endfor %}
+        </ul>
+      </nav>
+      {% endif %}
 
       <footer class="site-footer">
         {% if site.github.is_project_page %}
