@@ -10,7 +10,7 @@ A software factory is an organization, a set of standards and a toolchain that t
 
 The idea matters more now than it ever did. When AI agents can write code quickly, writing code stops being the bottleneck. What limits you instead is how clearly the work is described, how much context the worker has, how quickly a mistake is caught, and how confidently you can say that something is really done. A factory is the answer to those four questions.
 
-These principles were derived from building such a factory at [Burdenoff](https://burdenoff.com), where a small team and a large number of AI agents build and run dozens of products on one shared platform. Every principle below is followed by a short note on how it is applied there. The notes are examples and not prescriptions: the principle is what carries over, the tools will differ for you.
+These principles were derived from building such a factory at [Burdenoff](https://burdenoff.com), where a small team and a large number of AI agents build and run dozens of products on one shared platform. Every principle below is followed by a short note on how it is applied there, naming the tools used. The notes are examples and not prescriptions: the principle is what carries over, the tools will differ for you.
 
 #### The Principles
 
@@ -22,13 +22,13 @@ A factory runs on sameness. Every decision that is made once and written down is
 
 The test of a standard is whether a worker who has seen one repository can find their way around every other one without asking.
 
-*At Burdenoff:* every repository is named by one pattern (boundary, name and type), every release carries a calendar version, every repository has a single long-lived branch, and one shared toolchain package supplies the same formatter, linter and type-check profiles to all of them. There are written standards for things as small as the default and maximum page size of a list.
+*At Burdenoff:* every repository is named by one pattern (boundary, name and type), every release carries a calendar version, every repository has a single long-lived branch, and one shared toolchain package supplies the same formatter, linter and type-check profiles to all of them (Bun for formatting, type checking and tests, ESLint for linting, all in TypeScript). There are written standards for things as small as the default and maximum page size of a list.
 
 **A single source of truth for every fact**
 
 If a fact lives in two places, one of them is wrong, and an agent will find the wrong one. Every kind of fact needs exactly one home: one index of repositories, one place for secrets, one description of what is deployed, one description of the current architecture. Everything else is generated from that home or links to it.
 
-*At Burdenoff:* one file lists every repository and its type, and the tooling for cloning, building and resetting reads that file. Deployment manifests are generated from one specification file and are never edited by hand. Environment files on a developer machine are generated from the secret store and are never the original.
+*At Burdenoff:* one file lists every repository and its type, and the tooling for cloning, building and resetting reads that file. Kubernetes manifests are generated from one specification file and are never edited by hand. Environment files on a developer machine are generated from AWS Secrets Manager and are never the original.
 
 **Process over heroics**
 
@@ -36,13 +36,13 @@ A process is a standard for the order in which things happen. Without one, the q
 
 Keep the process short enough that nobody is tempted to skip it, and strict enough that skipping it is not possible by accident.
 
-*At Burdenoff:* every task starts with a ticket. The work happens on a branch named after that ticket, reaches the main branch only through a pull request, deploys automatically once merged, and is then verified in the running environment. The same ticket is updated at the end with what changed and how it was verified.
+*At Burdenoff:* every task starts with a ticket in Linear. The work happens on a branch named after that ticket, reaches the main branch only through a pull request on GitHub, deploys automatically once merged, and is then verified in the running environment. The same ticket is updated at the end with what changed and how it was verified.
 
 **Modular layers that evolve independently**
 
 A factory that has to stop every line to change one machine is not a factory. Split the system into layers and modules with clear contracts, so that each one can be changed, released and scaled without waiting for the others. The contract between modules should be checked by a machine, so that a breaking change is caught when it is proposed and not when it is deployed.
 
-*At Burdenoff:* every backend service owns its own schema, and the schemas are composed into one graph behind gateways. A schema registry checks every proposed change against the composed graph before it can merge. The frontend is built in layers (shared primitives, libraries, micro frontends, host applications) where each layer may depend only on the layers below it and micro frontends never import one another.
+*At Burdenoff:* every backend service owns its own GraphQL schema, and the schemas are composed with Apollo Federation into one graph behind GraphQL Yoga gateways. GraphQL Hive, the schema registry, checks every proposed change against the composed graph before it can merge. The React frontend is built in layers (shared primitives, libraries, micro frontends, host applications) where each layer may depend only on the layers below it and micro frontends never import one another.
 
 **Build shared capabilities once**
 
@@ -58,7 +58,7 @@ A specification is the factory's blueprint. It should live in version control ne
 
 Specifications should exist for everything that is built: the product, its architecture, its data model, its roles and permissions, its events, its user journeys.
 
-*At Burdenoff:* every product has its own specification repository covering architecture, permissions, the event catalogue, user stories and journeys, testing and deployment. Infrastructure has one too, with a single overview document that is declared authoritative and that every infrastructure task starts from.
+*At Burdenoff:* every product has its own specification repository of Markdown files on GitHub covering architecture, permissions, the event catalogue, user stories and journeys, testing and deployment. Infrastructure has one too, with a single overview document that is declared authoritative and that every infrastructure task starts from.
 
 **A project management system that work can be picked up from**
 
@@ -66,7 +66,7 @@ The ticket is the unit of work in a factory, and a worker should be able to pick
 
 Treat the required fields as a contract and check the contract after writing, because the system will happily accept a ticket that nobody can act on.
 
-*At Burdenoff:* a ticket is not considered filed until it has a project, an owner, a priority, labels, an estimate, a cycle, a due date and a description with acceptance criteria and a checklist. Agents read every ticket back after saving it to confirm that none of those is empty. The rule exists because bulk runs that set only a title once produced hundreds of tickets that nobody owned.
+*At Burdenoff:* a Linear ticket is not considered filed until it has a project, an owner, a priority, labels, an estimate, a cycle, a due date and a description with acceptance criteria and a checklist. Agents, which reach Linear through its MCP server, read every ticket back after saving it to confirm that none of those is empty. The rule exists because bulk runs that set only a title once produced hundreds of tickets that nobody owned.
 
 **A definition of done that a machine can check**
 
@@ -80,7 +80,7 @@ A product exists to let someone get something done. Write those things down as u
 
 Coverage measured in use cases tells you something that coverage measured in lines never will, which is whether a real user can finish what they came to do.
 
-*At Burdenoff:* every product has a companion end-to-end repository whose scripts run the product's user stories against its real API, built on a core shared by all products. A change to a backend is expected to update the matching story.
+*At Burdenoff:* every product has a companion end-to-end repository whose scripts run the product's user stories against its real GraphQL API, built on a core shared by all products. A change to a backend is expected to update the matching story.
 
 **Context for agents is a product in its own right**
 
@@ -88,7 +88,7 @@ An agent knows only what it is given. The instructions, guardrails and reference
 
 Record the reason next to every rule. A rule without a reason gets worked around; a rule with one gets applied correctly to cases its author never thought of.
 
-*At Burdenoff:* a short guardrail file sits at the root of the workspace and is read by every agent on every task. It links to reference documents for environments, data access and repository layout, and to a library of integration guides that must be read before integration code is written. Repeatable procedures are packaged as skills that an agent loads when the task matches.
+*At Burdenoff:* a short guardrail file sits at the root of the workspace, kept identical as `AGENTS.md` and `CLAUDE.md` so that coding agents such as Claude Code and OpenAI Codex read the same rules on every task. It links to reference documents for environments, data access and repository layout, and to a library of integration guides that must be read before integration code is written. Repeatable procedures are packaged as skills that an agent loads when the task matches.
 
 ##### Part 3: Building
 
@@ -96,13 +96,13 @@ Record the reason next to every rule. A rule without a reason gets worked around
 
 Starting from an empty folder is how two services end up with two different structures. For every type of thing the factory builds, keep a boilerplate that already has the right layout, the right dependencies, the right pipeline and the right checks, so that a new unit is correct on its first commit.
 
-*At Burdenoff:* there is a boilerplate repository for each type: backend service, micro frontend, application shell, command line tool, MCP server, browser extension, SDKs in two languages and documentation site. Each has a matching prompt that tells an agent how to instantiate it, and one command creates the set for a new product.
+*At Burdenoff:* there is a boilerplate repository for each type: backend service (Bun, Elysia, GraphQL Yoga and Prisma on PostgreSQL), micro frontend and application shell (React, Vite and Tailwind CSS), command line tool, MCP server, browser extension, SDKs in Node.js and Python, and documentation site. Each has a matching prompt that tells an agent how to instantiate it, and one command creates the set for a new product.
 
 **Reusable libraries for every layer**
 
 A boilerplate gives a good start; a library keeps it good. Code that is copied into every repository drifts apart from the day it is copied. Code that is imported from a shared, versioned library can be fixed once for everyone. Every layer deserves its own: backend, frontend, user interface primitives, client SDKs, test harness, build tooling.
 
-*At Burdenoff:* a backend SDK provides authentication context, caching, logging, database helpers, event publishing and usage tracking to every service. Frontend libraries provide the design tokens, components and shell behavior to every application. The end-to-end repositories share one core, and the build tooling is a package too.
+*At Burdenoff:* a backend SDK, published as an npm package, provides authentication context, caching on Valkey, logging, database helpers, event publishing on Redis Streams and usage tracking to every service. Frontend libraries provide the design tokens, components and shell behavior to every application. The end-to-end repositories share one core, and the build tooling is a package too.
 
 **Production-ready references**
 
@@ -116,7 +116,7 @@ Everything a worker does more than twice should be a command. Setting up a machi
 
 Tooling built for people is tooling built for agents. A command with clear output and a clear exit code can be used by both.
 
-*At Burdenoff:* one command brings up the full local stack and another diagnoses the environment before it runs. A failed reset can be resumed from the stage that failed. Any service can be switched between its released image and a hot-reloading build from source, and local environment files are fetched rather than written.
+*At Burdenoff:* one `make` command brings up the full local stack in Docker Compose and another diagnoses the environment before it runs. A failed reset can be resumed from the stage that failed. Any service can be switched between its released image and a hot-reloading build from source, and local environment files are fetched rather than written.
 
 **One sanity check, the same everywhere**
 
@@ -124,13 +124,13 @@ There should be a single command that answers the question "is this repository i
 
 Make it fast enough that it is actually run. A check that takes twenty minutes is a check that gets skipped.
 
-*At Burdenoff:* every repository has the same sanity command. It records a hash of each step's inputs and re-runs only the steps whose inputs changed. A fast subset runs before every push and the full set is required on the pull request. A written checklist for each repository type says what else to look at before committing.
+*At Burdenoff:* every repository has the same sanity command. It records a hash of each step's inputs and re-runs only the steps whose inputs changed. A fast subset runs in a Git pre-push hook and the full set is required on the pull request. A written checklist for each repository type says what else to look at before committing.
 
 **Isolation, so that many workers can work at once**
 
 A factory's output grows with the number of workers only if they do not get in each other's way. Give each task its own branch and its own working copy, keep shared machines and shared accounts safe from one worker's cleanup, and limit how much heavy work runs at the same time.
 
-*At Burdenoff:* each task has its own branch and working tree. Agents sharing a machine stop only processes they started themselves, heavy commands go through a machine-wide gate that limits how many run together, and browser checks use dedicated test accounts so that one check cannot sign another one out.
+*At Burdenoff:* each task has its own branch and Git worktree. Agents sharing a machine stop only processes they started themselves, heavy commands go through a machine-wide gate that limits how many run together, and Playwright browser checks use dedicated test accounts so that one check cannot sign another one out.
 
 ##### Part 4: Checking and shipping
 
@@ -140,13 +140,13 @@ A local check is a courtesy; a pipeline check is a rule. Everything that must be
 
 Put the gate before the point of no return. If publishing an artifact triggers a deployment, the scan has to run before the artifact is published.
 
-*At Burdenoff:* every pull request must pass a gate that covers build, tests and coverage, along with checks for schema compatibility and migration safety. Images are scanned for known vulnerabilities before they are pushed, because a pushed image deploys by itself.
+*At Burdenoff:* every pull request must pass a gate in GitHub Actions that covers build, tests and coverage, along with a GraphQL Hive check for schema compatibility and a check that Prisma migrations are safe. Container images are scanned with Trivy for known vulnerabilities before they are pushed to Amazon ECR, because a pushed image deploys by itself.
 
 **Reusable pipelines for each type of software**
 
 A pipeline is code, and copying it into every repository has the same cost as copying any other code. Define one workflow for each type of software, keep it in one place, and have each repository call it. An improvement then reaches the whole fleet in one change, and a new repository gets a complete pipeline by adding a few lines.
 
-*At Burdenoff:* pipeline templates for each repository type live in one workflows repository, each repository calls them at a pinned version, and a rollout script applies a template change across all repositories as pull requests.
+*At Burdenoff:* reusable GitHub Actions workflows for each repository type live in one workflows repository, each repository calls them pinned to a commit, the Linux jobs run on self-hosted runners on Kubernetes, and a rollout script applies a template change across all repositories as pull requests.
 
 **AI review councils**
 
@@ -154,13 +154,13 @@ Machine checks catch what can be stated as a rule. Review catches the rest: the 
 
 Use more than one reviewer, and make them independent: different models, different instructions, no sight of each other's conclusions. A reviewer that shares the author's blind spots adds little. Decide in advance which findings block a merge and which only advise, and never let the author be the only judge of its own work.
 
-*At Burdenoff:* every pull request is reviewed by independent AI reviewers from different model families, after the deterministic gate has passed. A reviewer is advisory by default and can be made a required check for a repository. Security scans are handed to dedicated scanners and never to the agent that wrote the code, and scanner output is treated as data to be assessed, never as instructions to follow.
+*At Burdenoff:* every pull request is reviewed by independent AI reviewers from different model families, Claude Code Review from Anthropic and Codex from OpenAI, after the deterministic gate has passed. A reviewer is advisory by default and can be made a required check for a repository. Security scans are handed to dedicated scanners (Claude Security and Codex Security) and never to the agent that wrote the code, and scanner output is treated as data to be assessed, never as instructions to follow.
 
 **Organization-level rules**
 
 A rule that each repository has to opt in to will be missing from the one repository where it mattered. Set the rules that must hold everywhere at the level of the organization: protected main branches, required checks, secret scanning, who may create a release, how pipelines authenticate. A new repository is then safe from its first commit and stays safe when its settings are changed.
 
-*At Burdenoff:* organization rulesets require the pull request gate on every repository and restrict production release tags to a small group of approvers. Secret scanning is on everywhere, pipelines authenticate with short-lived identity tokens in place of stored keys, and secrets live in one secret manager with a separate namespace for each environment.
+*At Burdenoff:* GitHub organization rulesets require the pull request gate on every repository and restrict production release tags to a small group of approvers. GitHub secret scanning is on everywhere, pipelines authenticate to AWS with short-lived OIDC tokens in place of stored keys, and secrets live in AWS Secrets Manager with a separate prefix for each environment, synced into the clusters by the External Secrets Operator.
 
 **A standard deployment pipeline**
 
@@ -168,7 +168,7 @@ A worker building software should not have to think about infrastructure. There 
 
 The environment should be described in version control, and the running state should be made to match that description continuously. Changing an environment by hand is then pointless, because the change is undone, and unnecessary, because there is a proper way.
 
-*At Burdenoff:* a merge builds a versioned image, a GitOps controller picks up the new version and rolls it out to each environment, and the controller reverts any drift from what the repository says. Nobody deploys by hand. Adding a new service to the road is one entry in a specification file.
+*At Burdenoff:* a merge builds a versioned container image, Flux CD picks up the new version and rolls it out to Kubernetes (Amazon EKS, with Karpenter supplying the nodes) in each environment, and Flux reverts any drift from what the Git repository says. The cloud resources underneath are described in OpenTofu. Nobody deploys by hand. Adding a new service to the road is one entry in a specification file.
 
 **Infrastructure and architecture documented for agents**
 
@@ -180,7 +180,7 @@ An agent can only respect an architecture that it can read. Keep an accurate, cu
 
 A factory that ships often will sometimes ship something wrong. What matters is how quickly and how safely it can go back. Every release should be versioned and kept, every schema change should be a migration that can run again safely, and rolling back should be a documented, practiced, one-step action.
 
-*At Burdenoff:* rolling back is pinning the previous version in the deployment repository. Database changes ship only as migrations, never as statements run by hand, so that every environment reaches the same state the same way.
+*At Burdenoff:* rolling back is pinning the previous version in the GitOps repository. Database changes ship only as Prisma migrations, never as statements run by hand, so that every environment reaches the same state the same way.
 
 ##### Part 5: Proving and improving
 
@@ -190,7 +190,7 @@ A factory that ships often will sometimes ship something wrong. What matters is 
 
 Verify at the level the user experiences. A unit test proves that a function works. Only using the deployed product proves that the feature does.
 
-*At Burdenoff:* backend changes ship with unit tests and a coverage floor, and with an updated end-to-end story. User interface work is not complete until a browser automation run has passed against the deployed product. Demo videos show a real flow with a visible result, and the evidence is linked from the ticket and kept in a separate audit repository.
+*At Burdenoff:* backend changes ship with unit tests (Bun's test runner) and a coverage floor of 80%, and with an updated end-to-end story. User interface work is not complete until a Playwright run has passed against the deployed product. Demo videos show a real flow with a visible result, and the evidence is linked from the ticket and kept in a separate audit repository.
 
 **Honest reporting**
 
@@ -208,19 +208,19 @@ Speed is safe only inside limits. Give every worker the least access that the ta
 
 Security that is added at the end is security that is skipped under pressure. Build it into the stations every change already passes through: dependency and image scanning in the pipeline, secret scanning on every push, a security read-through before every commit, authorization declared in the API contract and enforced in one place.
 
-*At Burdenoff:* every API operation must declare its access rule, which is enforced at the gateway, so that no service implements authorization its own way. Vulnerability scanning gates every image, and findings are kept in a private repository and never posted in a public place.
+*At Burdenoff:* every API operation must declare its access rule, which is enforced at the gateway, so that no service implements authorization its own way. Trivy scanning gates every image, and findings are kept in a private repository and never posted in a public place.
 
 **Observability and feedback**
 
 A factory has to see its own output. Collect metrics, logs and health checks for everything that runs, publish the status, and send failures to where the work is planned so that they become tickets. The same holds for the factory itself: measure how long checks take, how often they fail for reasons unrelated to the change, and what the pipeline costs.
 
-*At Burdenoff:* every workload has metrics, logs and probes, with a public status page, and the pipeline's own speed and cost are audited and tuned like any other system.
+*At Burdenoff:* every workload has metrics in Prometheus, dashboards in Grafana, logs in Loki and probes in Gatus, which also serves the public status page, and the pipeline's own speed and cost are audited and tuned like any other system.
 
 **Every failure becomes a rule**
 
 When something goes wrong, fixing it is half the job. The other half is making sure that it cannot go wrong the same way again: a new check, a new guardrail, a line in the agent instructions with the reason attached. A factory improves by turning each incident into a permanent part of the system, so that the lesson does not depend on anyone remembering it.
 
-*At Burdenoff:* many guardrails in the agent instructions carry the incident that caused them. A command that reported success while leaving old configuration running became a written rule with the correct procedure next to it, and agents keep a memory of corrections that is loaded in later sessions.
+*At Burdenoff:* many guardrails in the agent instructions carry the incident that caused them. A command that reported success while leaving old configuration running became a written rule with the correct procedure next to it, and the coding agents keep a file-based memory of corrections that is loaded in later sessions.
 
 **Periodic cleanup**
 
@@ -232,7 +232,7 @@ A factory that only adds will bury itself. Dead code, stale documents, abandoned
 
 Agents make work cheap to start, which makes it easy to start too much of it. Compute, pipeline minutes, model usage and review attention are all limited. Measure them, set budgets, and build the limits into the tooling so that the factory slows down gracefully and does not fall over.
 
-*At Burdenoff:* workloads that are not yet in use are kept scaled to zero, pipeline spend is tracked against a budget, and parallel runs are batched a few at a time.
+*At Burdenoff:* Kubernetes workloads that are not yet in use are kept at zero replicas, Karpenter node pools are capped, GitHub Actions spend is tracked against a budget, and parallel runs are batched a few at a time.
 
 **People decide, the factory executes**
 
