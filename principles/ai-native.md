@@ -8,6 +8,8 @@
 
 A business is AI native when AI is part of how the work gets done, and not a feature added on top of work that is done the old way. In such a business, AI takes part in the processes, acts on what it learns, serves the people inside the company as well as its customers, and does all of this inside limits that people have set.
 
+Being AI native is not only about software. It is just as much about the culture of the organisation: how people work, what they write down, how they decide, and how openly they talk about what the AI got right and wrong. The best tools change little in a company whose habits stay the same.
+
 Adding a chat box to a product does not make a business AI native, and neither does giving every employee an assistant. The test is simpler and harder: if the AI were switched off tomorrow, would the business have to change how it works? If the answer is no, AI is still an add-on.
 
 These principles were derived from building and running [Burdenoff](https://burdenoff.com), where AI agents write much of the software, help run the company, and are built into the products that customers use. Every principle below is followed by a short note on how it is applied there, naming the tools and products involved. The notes are examples and not prescriptions. The principle is what carries over, and the tools will differ for you. For the engineering side of the same story, read the [first principles of a software factory](software-factory).
@@ -33,6 +35,16 @@ Design each process with AI as one of its participants from the start. Decide wh
 An add-on can be removed without anyone noticing. A participant cannot, and that is the difference to aim for.
 
 *At Burdenoff:* a change to the software follows one process in which the roles are fixed. A person asks for the change and decides what counts as done, an agent files the ticket and writes the code, automated gates decide whether it can merge, and the agent verifies the result in the running product. Inside the products, the assistant is shared platform code that products mount, and is not built separately by each one.
+
+**AI native is a culture, not only software**
+
+The technology is the smaller half of the change. An organisation becomes AI native when its people work in a way that lets AI take part: they write things down instead of keeping them in their heads, they hand work over with a clear goal and a clear finish line, they check results instead of assuming them, and they report failures as readily as successes. None of this can be installed. It has to be practised until it is how the place works.
+
+Culture also sets the tone for the AI. Agents copy the habits they find. Where people skip the ticket, bypass the check or report success without proof, agents will do the same, only faster. Where the same rules hold for everyone, the standard holds.
+
+It starts at the top. People take their cue from whether leaders use AI in their own work, ask to see the evidence, and treat an honest "this did not work" as useful.
+
+*At Burdenoff:* people and agents follow the same written rules. Every task starts from a ticket whoever does it, and the required ticket fields apply to "humans and agents" alike. Agents are told to report a failure with its output and to say plainly when a step was skipped, and the company publishes what it has not yet done alongside what it has. Lessons from mistakes are written down as short notes that later sessions load. Written operating procedures cover how the team develops, reviews and audits work, and the architecture, the standards and the scope of what agents may do alone are set by the person who leads the team.
 
 **Write the business down**
 
@@ -214,7 +226,7 @@ Introduce each AI capability to a small group first, watch what happens, and wid
 
 #### In short
 
-Make AI a participant in the work and write the business down so that it can take part. Give it the right context and interfaces it can use. Let people decide where it matters, and put the limits in the system. Ground what it says, check what it decides with more than one pair of eyes, and measure whether it is good. Watch the cost and the return. Learn from every run, start small, bring people along, and stay free to change the model underneath.
+Make AI a participant in the work, build the culture that lets it take part, and write the business down. Give it the right context and interfaces it can use. Let people decide where it matters, and put the limits in the system. Ground what it says, check what it decides with more than one pair of eyes, and measure whether it is good. Watch the cost and the return. Learn from every run, start small, bring people along, and stay free to change the model underneath.
 
 #### Go further
 

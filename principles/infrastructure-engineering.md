@@ -4,6 +4,10 @@
 
 - Vignesh T.V. [ [Github](https://github.com/tvvignesh) · [Twitter](https://twitter.com/techahoy) · [Medium](https://medium.com/@tvvignesh) · [LinkedIn](https://www.linkedin.com/in/tvvignesh) · [Website](https://tvvignesh.com/) ]
 
+#### How to read this page
+
+The principles below were written in 2020. Under each one, a note headed *At Burdenoff* now shows how it is applied in the infrastructure that runs the [Burdenoff](https://burdenoff.com) products, naming the tools used. The notes describe the platform as it stands, including the parts that are not finished. They are examples and not prescriptions.
+
 #### The Principles
 
 **Standards, Abstractions and Encapsulation**
@@ -14,6 +18,8 @@ And this can only happen only if there are sensible standards and abstractions a
 
 Infrastructure should be seen as nothing but a "**Black Box**" which is decomposable into multiple different black boxes as needed with each black box fulfilling a separate responsibility.
 
+*At Burdenoff:* every repository and resource follows one naming pattern, and each backend service is described by a single entry in a specification file from which its Kubernetes manifests are generated. A shared backend SDK hides the database, the cache, the event stream and the workflow engine behind the same interfaces in every service, so a team building a product does not deal with the infrastructure directly. The whole platform is drawn as six layers, from the screen down to the cloud, and each layer can be opened up on its own.
+
 
 
 **Automate Everything**
@@ -21,6 +27,8 @@ Infrastructure should be seen as nothing but a "**Black Box**" which is decompos
 Infrastructure should act as an enabler and not a bottleneck with your valuable time better spent on working on the actual problem rather than the infrastructure itself. Keeping this in mind, every operation with the infrastructure should be automated to the best extent possible. 
 
 And this can be anything which is part of the process including healing, recovery, failover, deployments, migrations, upgrades, log shipping and more. If you find yourself doing something repeatedly, then consider automating since it can save countless hours of time in the future and can also prevent possible human errors in doing things manually.
+
+*At Burdenoff:* deployment is automatic. A merged change is built into a container image, and Flux CD commits the new version and rolls it out to the clusters, so nobody deploys a service by hand. Karpenter adds and removes servers as load changes. AWS Backup takes daily and monthly backups, and monthly restore tests currently verify the PostgreSQL and Neptune backups, with drills for the other stores still being rolled out. Secrets reach the workloads through the External Secrets Operator, Dependabot proposes updates to pinned versions, and a scheduled check that fails opens an issue and closes it again when the check passes.
 
 
 
@@ -30,6 +38,8 @@ While it is important to abstract and encapsulate the various infrastructure com
 
 This is important cause not every use case in the world can be natively addressed and adding them all to the core would most often seem nonsensical. Keeping this in mind, a plugin driven approach is often empowering to the entire ecosystem in general.
 
+*At Burdenoff:* replaceable parts sit behind a seam. Search over documents runs on Amazon OpenSearch, with pgvector inside PostgreSQL kept as a fallback that can be switched on by configuration. Code sandboxes can run on more than one backend, an AWS Lambda microVM or a Cloudflare sandbox. A new service joins the platform by adding an entry to the specification file, and a new kind of repository gets its pipeline by calling the shared GitHub Actions workflows. The platform itself is reachable through one GraphQL API, with SDKs, a command line tool and MCP servers on top of it.
+
 
 
 **Environmental Consistency**
@@ -37,6 +47,8 @@ This is important cause not every use case in the world can be natively addresse
 While infrastructure can typically vary between different environments be it development, staging or production, across multiple different deployments be it on-premise, private and public clouds or even different cloud or on-premise providers, the experience of the user should be consistent across all these different environments abstracting the various differences between them typically as adapters.
 
 So, while users interact with the same APIs in the same way consistently across different environments, the way the APIs are handled across different environments should live as adapters or sandboxes thus acting as a compatibility layer on top of the possibly different Infrastructure APIs.
+
+*At Burdenoff:* there are three environments. Development runs on a developer machine with Docker Compose, alpha is the internal test environment, and production is what customers use. Alpha and production are deployed from the same Git branch and the same generated manifests, with a small overlay for each, and they run the same container images. Each environment reads only its own secrets. The differences are deliberate and written down: alpha has no graph database instances, to save cost, and it serves static sites through a Cloudflare Worker where production uses Amazon CloudFront.
 
 
 
@@ -46,6 +58,8 @@ Environmental consistency also requires a consistent way in which you would typi
 
 This mandates the need for all components in the infrastructure to maintain its own versioned packaging and release mechanism allowing a consistent and clear upgrade path for every component.
 
+*At Burdenoff:* a service is packaged once as a container image, scanned with Trivy, given a software bill of materials in CycloneDX format, and pushed to Amazon ECR. Releases are versioned by date, so the age of a build is visible in its name. Shared libraries are released the same way as versioned npm packages, and the shared pipelines are called at a pinned commit. Rolling back means pinning the previous version in the GitOps repository.
+
 
 
 **Modularity, Single Responsibility & Incremental Scalability**
@@ -53,6 +67,8 @@ This mandates the need for all components in the infrastructure to maintain its 
 Every piece of the infrastructure should be a black box by itself and thereby modular with its own set of APIs each fulfilling a single responsibility which are then orchestrated together to fulfill the complete use case. This not only reduces the possibility of errors creeping in with each module handling its own release cycle, but it also allows for things like incremental adoption and scalability from small to large projects just using the modules which they really need to satisfy their use case.
 
 This also allows for scalability at the module level depending on your use case.
+
+*At Burdenoff:* the platform is split into two layers, each on its own Kubernetes clusters: a global layer for what a person has once, such as sign-in and billing, and a workspace layer for everything that belongs to a workspace. Each layer is made of small services with one responsibility each, and every service has its own PostgreSQL database with its own credentials. About a hundred production services scale out on their own when CPU or memory use rises, and the cloud resources are described in 18 separate OpenTofu roots, so one part can change without touching the others.
 
 
 
@@ -62,6 +78,8 @@ While Infrastructure works underneath as loosely coupled modules, they should be
 
 Users must be able to easily monitor and administer any of these components as needed optionally abstracting the complexity of what happens underneath offering a way to respond quickly in the advent of issues which can typically crop up in any part of the infrastructure and also allow for use cases like cost optimization where infrastructure can be effectively utilized where possible and security where the path of communication between all components is better visible for the administrator to enable them to secure it properly as needed.
 
+*At Burdenoff:* metrics go to Amazon Managed Service for Prometheus and logs to Grafana Loki, and both are read on Grafana dashboards. One dashboard shows every service against its reliability objective. A public status page built on Gatus checks the products continuously. Data stores are reached only through a bastion host over AWS Systems Manager, read-only unless a person signs in with their own identity and gives a reason. Cost is administered as well: capacity limits are kept in Git, budgets and billing alarms are set on the account, and workloads that are not yet in use stay at zero replicas.
+
 
 
 **Declarative and Self-Documenting Infrastructure as Code**
@@ -69,6 +87,8 @@ Users must be able to easily monitor and administer any of these components as n
 As we discussed above infrastructure is made of a lot of components and one thing that is common over time is "**change**". We should try to architect for change and this is where Infrastructure as code really helps us to well document and orchestrate all the different states of the infrastructure over time declaratively, version control them and do it all in such a way that there is also a path to roll back to a previous state where needed.
 
 This also paves way for collaboration, reviews, automation and testing where the changes between 2 different states can be well tested in different environments and then consistently rolled out to multiple environments as needed.
+
+*At Burdenoff:* the AWS resources are written in OpenTofu, with the state kept in Amazon S3, encrypted, locked through DynamoDB and replicated to a second region. Everything inside the clusters is described in a GitOps repository that Flux applies and keeps in place, reverting manual changes to what it manages. Existing resources were brought under code by taking an inventory, importing them and reaching a plan with no changes before anything was managed through code. Two areas are not under infrastructure as code today: Cloudflare is changed through its API and GitHub settings through the command line.
 
 
 
@@ -78,6 +98,8 @@ The problem is not in the state, but in managing it properly. Avoiding state is 
 
 Maintaining state improperly can cause a lot of issues in scaling your applications and the infrastructure that goes with it. So, rather than spreading the state everywhere, it is often sensible to manage the state properly and in isolation so that the rest of the application can work and scale independently of the stateful services while the stateful services can follow their own path to scalability decoupling both worlds from each other.
 
+*At Burdenoff:* services are stateless. Anything that must survive a restart lives in PostgreSQL on Amazon RDS, in Valkey on Amazon ElastiCache or in Amazon S3, and never in the memory or on the disk of a pod, so any copy of a service can be replaced at any time. Each kind of data has one home: structured records in PostgreSQL, events and caches in Valkey, relationships in Amazon Neptune, files and analytics data in S3. A shared PgBouncer pool sits between the services and PostgreSQL, so running more copies of a service does not mean more connections to its database.
+
 
 
 **Faster Inner Dev Loop and Agility**
@@ -85,6 +107,8 @@ Maintaining state improperly can cause a lot of issues in scaling your applicati
 While you may maintain a complex infrastructure and a rollout process for your use case, the same complexity should not be exposed during the development phase. Rather the development experience should be such a way that the infrastructure completely fades behind the scenes, and the developers just focus on getting quick feedback for all the changes they make. 
 
 This can involve a lot of techniques like using sync instead of rebuilds, allowing hybrid development allowing developers to just host a portion of the infrastructure they work on locally leaving the rest in the target environment, custom network proxying, better IDE integration and more all done to speed up the inner dev loop and agility of development.
+
+*At Burdenoff:* one command brings up the full stack on a developer machine with Docker Compose, and another checks the environment before it starts. Any service can be switched between its released image and a build from local source with hot reload, so a developer runs from source only the part being worked on. Application shells run on Vite with hot module replacement and pick up changes to the shared libraries directly. Local configuration is fetched from AWS Secrets Manager and is not written by hand.
 
 
 
@@ -94,6 +118,8 @@ For an infrastructure to be reliable, there should typically be no single point 
 
 Having said that, it is always better to design simple systems at start and incrementally scalable systems over time as the need arises. So, building highly scalable systems are a journey and not the destination by itself since more decentralization creates more complexity.
 
+*At Burdenoff:* application pods run across several availability zones in one region, and many production services run two or more copies, so another copy keeps answering while a replacement starts. Gateways and the sign-in path have the highest scheduling priority. The limits are stated plainly, in line with the principle that high availability is a journey: the standard production databases (PostgreSQL, Neptune and OpenSearch) currently run in a single zone and recover from automated backups and point-in-time recovery, with a multi-zone database available as an Enterprise option. Backups are copied to a second region in India. There is no warm standby region, so losing a region means rebuilding from code and restoring the copies.
+
 
 
 **Support for Seamless Collaboration**
@@ -101,6 +127,8 @@ Having said that, it is always better to design simple systems at start and incr
 Products are often built with the effort of multiple members of a team and the same goes for infrastructure and the applications running on it as well. 
 
 Keeping this in mind, it is important to support seamless ways to collaborate while working on the infrastructure facilitating parallel changes from multiple people, allowing the ability to research and experiment with any part of the infrastructure in an isolated context or sandbox without affecting the others and also the ability to share or package portions of infrastructure as needed facilitating seamless collaboration between different members and this should be done so keeping security in mind allowing only authorized personnel to make changes as needed but do so in a way without creating friction amongst users.
+
+*At Burdenoff:* every change to the infrastructure is a pull request, so several people and agents can work in parallel and each change is reviewed. A plan runs for every OpenTofu root on each push to the main branch and once a week to show drift, and applying a change is a separate, deliberate step with its own role. Alpha gives a place to try a change before production, and each task is done on its own branch, often in its own Git worktree.
 
 
 
@@ -110,6 +138,8 @@ As experts rightly say, security shouldn't be an afterthought but should start a
 
 This gives a first look on all the ways your infrastructure can be compromised and helps you take preventative measures and be ready for anything before the bad stuff actually does happen. This can involve anything from reviewing the access policies, reviewing the network paths, encrypting data or other PII, separating data into multiple tenants, scanning the images, reviewing the underlying infrastructure for security concerns, separating the boundary of attacks or anything similar which can either prevent or reduce the impact of the attack.
 
+*At Burdenoff:* every request passes Cloudflare first, and the load balancers behind it accept connections only from Cloudflare's network. The public gateways verify who is calling and check the permission that each operation declares, and the token is removed before the request goes further, so a service receives a verified identity and never the token. Calls between the two layers stay on private networking. Database connections are encrypted with full certificate verification, and Neptune accepts only requests signed with IAM. Pipelines sign in to AWS with short-lived OIDC credentials, and the build machines run on a separate cluster with no network path to production. People sign in through single sign-on, and the root access keys of the account have been deleted. Customer data is separated by workspace in the service and, in most workspace services, again inside the database with row-level security.
+
 
 
 **Infrastructure should be dumb**
@@ -117,6 +147,8 @@ This gives a first look on all the ways your infrastructure can be compromised a
 While this might sound crazy, the true fact is that the more dumb the infrastructure is the way better it is for stability and maintainability. As we mentioned above, every module should have a single responsibility and this should be in such a way that there is always a cause to a change in the infrastructure.
 
 For instance, if your infrastructure has to auto scale, it is often better to do it without introducing too much complexity to the infrastructure or its controllers itself. Rather, try to dumb it down as much as possible and use some sensible criteria either from experience or from the historical data to take decisions on the scale either manually or automatically depending on how often such changes are needed. Asking your infrastructure to do too much for you will just raise the complexity. Or if you are indeed looking to create a smart infrastructure system, try to spread the complexity rather than keeping it locked into a single component.
+
+*At Burdenoff:* scaling decisions use simple signals. Services scale on CPU and memory, the workflow workers scale on the length of their job queue with KEDA, and Karpenter adds servers within hard limits that are kept in Git. The databases are ordinary provisioned PostgreSQL instances whose size is changed by a planned step, a choice made after comparing them with serverless alternatives. There is no service mesh. Authentication, permissions and routing live in the gateways and the services, where they can be read and tested as code.
 
 
 
@@ -126,6 +158,8 @@ As we discussed, there are various components to an infrastructure. Considering 
 
 While the mechanism of discoverability itself boils down to your use case, the one thing to keep in mind is that it is better to distribute discoverability since we don't want a single point of failure and also the fact that it should be easy to understand the various calls and the network traffic well without introducing too much complexity even as the number of components and services increase over time.
 
+*At Burdenoff:* services find one another by name. Inside a cluster they use Kubernetes DNS, and between the two layers they use private DNS zones in Amazon Route 53. A service never calls another service directly; it calls its layer's internal gateway. The API is discovered the same way: each service publishes its part of the schema to GraphQL Hive, and the gateways load the combined graph from there, so there are no routing lists maintained by hand.
+
 
 
 **Eventual consistency**
@@ -133,6 +167,8 @@ While the mechanism of discoverability itself boils down to your use case, the o
 Distributed systems and infrastructure are always eventually consistent considering the various factors like network latencies, bandwidth, throughput, I/O speeds and so on. So, rather than avoiding this fact, designing a system to support eventual consistency is always better since it will help you to better handle failures or data lags whenever it occurs.
 
 While there are mechanisms like distributed transactions in place to handle this problem, even such solutions are nothing but eventual consistencies with abstractions on top. Keeping this in mind, infrastructure and applications are better designed for such scenarios rather than expecting everything to be consistent every time.
+
+*At Burdenoff:* when a change matters elsewhere, a service publishes a typed event to a stream on Valkey. Consumer groups hand each event to one worker, and events that fail go to a dead-letter stream and are not lost. Changes that cross from one layer to the other are written to an outbox and retried until they land. Long, multi-step jobs run on Temporal and continue after a crash or a deploy. The delivery system works the same way: Flux brings each cluster towards what Git describes, and a gateway waits for a burst of schema publishes to settle before it swaps to the new graph.
 
 
 
@@ -142,12 +178,17 @@ Testability becomes a really important part especially when you want a high degr
 
 This can be anything from testing the various integration points between the infrastructure to testing the logic within giving a complete picture of what went or can go wrong.
 
+*At Burdenoff:* every pull request runs a required gate. For infrastructure, the pipeline fails if the rendered Kubernetes manifests differ from what is committed, Conftest checks the manifests against policy before they merge, and Kyverno refuses at admission any workload that breaks the cluster rules. Alpha receives every release, and most backend end-to-end suites run on a schedule against both alpha and production. Backups are tested too, with monthly automated restores of the PostgreSQL and Neptune backups.
+
+
 
 **Sensible defaults**
 
 While we discuss all of these principles, effort must also be made to provide sensible defaults wherever possible allowing the users to incrementally adopt, change or scale as needed. Sensible defaults includes making every piece of infrastructure secure by default, allow basic functionalities like monitoring, logging, backups, failover, etc. without having to manually configure it to work.
 
 This can prevent a lot of issues which just happen due to the lack of knowledge users might have while working on a part of infrastructure, dumb it down for new comers and also help users to start any project as quickly as possible without going through too much of configuration to start working on something.
+
+*At Burdenoff:* a new service starts from a template repository, and the shared backend SDK gives it logging, metrics, tracing, permissions and workspace-safe database access without configuration. Kyverno policies make the safe choice the only one: a workload without resource limits or health checks, with a floating image tag, a privileged container or a plaintext secret is refused. Storage buckets are private and encrypted, production databases have deletion protection and point-in-time recovery, and a rolling update starts the new copy before the old one stops.
 
 
 
@@ -157,14 +198,18 @@ While cloud providers do offer an SLA for the deployments when paid, this should
 
 All this can happen only if a possible failure is detected as early as possible and effort is made to switch over to healthy traffic and deployment wherever available. To the same effect, proper health checks should be in place to identify and handle failures if any in any part of the infrastructure and even handle upgrades seamlessly as they occur.
 
+*At Burdenoff:* a rolling update starts the new copy of a service and waits until it is ready before the old copy stops, and graceful shutdown is being rolled out across services so that a pod finishes the requests it is handling. When a new graph is published, gateways swap to it one at a time: each one drains its traffic, rebuilds and rejoins before the next starts. For websites and applications, the deploy keeps the previous build's files online and publishes the version signal last, so an open tab moves to the new build without failing. Some older static sites are still being moved to this pipeline.
+
 
 
 **Fail Quickly and Respond Sensibly**
 
 It is not practically possible to have a 100% uptime for every portion of your infrastructure. Rather, the components should fail quickly whenever there are issues and respond sensibly whenever possible. It is often better to let failures to happen rather than suppressing them which might create a catastrophe at a future point of time.
 
+*At Burdenoff:* if the permission service cannot be reached, the request is refused and not let through. A database call with no workspace fails and does not guess. If one service is slow or missing, the gateway still returns the rest of the answer, with a clear error for the part it could not get. A serious vulnerability with a known fix stops a release before the image is published. When room in the cluster is short, background jobs are moved out first, so that the gateways and sign-in keep running.
+
 
 
 #### What we have built with these first principles
 
-These principles are behind the infrastructure that runs the [Burdenoff product portfolio](https://burdenoff.com/products), 37 products on one shared platform. To see how the software itself is built, read the [first principles of a software factory](software-factory).
+These principles are behind the infrastructure that runs the [Burdenoff product portfolio](https://burdenoff.com/products), 37 products on one shared platform. The [architecture pages](https://burdenoff.com/architecture) show that infrastructure layer by layer. To see how the software itself is built, read the [first principles of a software factory](software-factory).
