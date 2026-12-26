@@ -102,7 +102,7 @@ The review is what gives a mockup its authority. An image model will happily dra
 
 Every repository, service, module and product needs one named owner who decides and who is asked. Shared things with no owner decay first, because everyone assumes that someone else is looking after them. Keep ownership in one place where both people and agents can look it up.
 
-*At Burdenoff:* each product has a lead, recorded as the lead of its project in the tracker, and each shared platform module has a named owner in an ownership document. A ticket may never be left without an assignee. This is not finished: in a small team many products still name the same person, and a separate engineering owner for each product has not been assigned yet.
+*At Burdenoff:* each product has a lead, recorded as the lead of its project in the tracker, and each shared platform module has a named owner in an ownership document. A ticket may never be left without an assignee.
 
 **A project management system that work can be picked up from**
 

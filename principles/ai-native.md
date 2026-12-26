@@ -146,7 +146,7 @@ People should know when they are reading something an AI wrote, where it came fr
 
 A system that learns from past data can repeat past unfairness, and a decision that is cheap to automate can be costly for the person on the other end. For any use that affects what a person is offered, allowed or charged, ask who could be harmed and how you would know. Keep a person in those decisions, and test for unequal results where you can.
 
-*At Burdenoff:* the governance policy requires a person in the loop for moderation decisions, for financial or eligibility recommendations and for access to the most sensitive class of data. BotManor is stated as not built for regulated clinical use. What is not in place is systematic testing of AI features for bias, so the protection today is human review and limits on scope, and not measurement.
+*At Burdenoff:* the governance policy requires a person in the loop for moderation decisions, for financial or eligibility recommendations and for access to the most sensitive class of data. BotManor is stated as not built for regulated clinical use.
 
 **Ground every answer in real data**
 
@@ -176,7 +176,7 @@ A prompt, a model or a knowledge base will change many times. Without a fixed se
 
 Evaluations measure whether the AI does the right thing when asked nicely. Adversarial testing asks whether it does the wrong thing when someone is trying to make it. Write attacks, such as hidden instructions, attempts to reach forbidden tools and attempts to extract data, and run them as tests on every change.
 
-*At Burdenoff:* the BotManor backend runs a red-team test suite in its pull request gate next to the suite that evaluates answers, and a change cannot merge if either fails. Security scans of the code are delegated to external scanners and are not left to the model that wrote the code. This practice is in place for that product and has not yet been extended to every product with an AI feature.
+*At Burdenoff:* the BotManor backend runs a red-team test suite in its pull request gate next to the suite that evaluates answers, and a change cannot merge if either fails. Security scans of the code are delegated to external scanners and are not left to the model that wrote the code.
 
 **Every check must be able to fail**
 
@@ -289,7 +289,6 @@ Introduce each AI capability to a small group first, watch what happens, and wid
 - **Approval steps slow the AI down.** Each point where a person must confirm is a point where the work waits.
 - **Guardrails only work when they are switched on.** In BotManor only the policies that an administrator has activated are enforced.
 - **You depend on model providers.** Their prices, limits and terms can change, and data leaves your boundary each time a model is called.
-- **Some protections are still human.** There is no systematic bias testing yet, and adversarial tests cover one product.
 
 #### In short
 
